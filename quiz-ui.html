@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>{html.escape(topic)}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+        :root {
+            --bg: #fafafa;
+            --card: #ffffff;
+            --ink: #1f2937;
+            --muted: #6b7280;
+            --accent: #4f46e5;
+            --accent-weak: #eef2ff;
+            --correct: #16a34a;
+            --incorrect: #dc2626;
+            --border: #e5e7eb;
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.5;
+        }
+
+        .wrap {
+            max-width: 920px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+            padding: 24px;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 28px;
+            letter-spacing: 0.2px;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .q {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .q:first-of-type {
+            border-top: 0;
+            padding-top: 0;
+            margin-top: 0;
+        }
+
+        .q-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .opts {
+            display: grid;
+            gap: 10px;
+        }
+
+        .opt {
+            display: grid;
+            grid-template-columns: 22px 1fr;
+            gap: 10px;
+            align-items: start;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .opt:hover {
+            background: #fcfcff;
+            border-color: var(--accent-weak);
+        }
+
+        .badge {
+            display: inline-block;
+            font: inherit;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--accent-weak);
+            border-radius: 999px;
+            padding: 2px 8px;
+            margin-right: 6px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--accent);
+            color: white;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-weight: 600;
+            transition: transform .02s ease-in-out, box-shadow .2s, opacity .2s;
+            box-shadow: 0 4px 14px rgba(79, 70, 229, .18);
+        }
+
+        button.secondary {
+            background: #fff;
+            color: var(--ink);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .result {
+            margin-top: 18px;
+            font-weight: 700;
+        }
+
+        .msg {
+            margin-top: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #fff;
+        }
+
+        .msg.correct {
+            border-color: #dcfce7;
+            background: #f0fdf4;
+            color: var(--correct);
+        }
+
+        .msg.incorrect {
+            border-color: #fee2e2;
+            background: #fef2f2;
+            color: var(--incorrect);
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="card">
+            <h1 id="quiz-title"></h1>
+            <div class="muted" id="quiz-sub">Pick the best answer for each question.</div>
+            <div id="quiz-root" aria-live="polite" aria-atomic="true"></div>
+
+            <div class="actions">
+                <button id="submit-btn" aria-describedby="submit-help">Submit</button>
+                <button class="secondary" id="reset-btn">Reset</button>
+                <span id="submit-help" class="sr-only">Evaluates your answers and shows your score</span>
+            </div>
+
+            <div id="result" class="result" role="status"></div>
+            <div id="explain"></div>
+        </div>
+    </div>
+
+    <script>
+        const DATA = { data_json };
+
+        function shuffle(arr) {
+            {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [arr[i], arr[j]] = [arr[j], arr[i]];
+                    }
+                }
+                return arr;
+            }
+        }
+
+        function build() {
+            {
+                const titleEl = document.getElementById('quiz-title');
+                const root = document.getElementById('quiz-root');
+                const result = document.getElementById('result');
+                const explain = document.getElementById('explain');
+
+                titleEl.textContent = DATA.title || 'Quiz';
+                result.textContent = '';
+                explain.innerHTML = '';
+
+                // deep copy to avoid mutating original
+                let questions = JSON.parse(JSON.stringify(DATA.questions || []));
+
+                if (DATA.settings?.shuffleQuestions) shuffle(questions);
+                if (DATA.settings?.shuffleOptions) {
+                    {
+                        questions.forEach(q => shuffle(q.options));
+                    }
+                }
+
+                root.innerHTML = '';
+                questions.forEach((q, qi) => {
+                    {
+                        const qWrap = document.createElement('section');
+                        qWrap.className = 'q';
+                        qWrap.setAttribute('role', 'group');
+                        qWrap.setAttribute('aria-labelledby', `q-title-${qi}`);
+
+                        const qTitle = document.createElement('div');
+                        qTitle.className = 'q-title';
+                        qTitle.id = `q-title-${qi}`;
+                        qTitle.innerHTML = `<span class="badge">Q${qi + 1}</span>${q.text}`;
+                        qWrap.appendChild(qTitle);
+
+                        const optWrap = document.createElement('div');
+                        optWrap.className = 'opts';
+
+                        q.options.forEach((opt, oi) => {
+                            {
+                                const optId = `q${qi}-opt${oi}`;
+                                const row = document.createElement('label');
+                                row.className = 'opt';
+                                row.setAttribute('for', optId);
+
+                                const radio = document.createElement('input');
+                                radio.type = 'radio';
+                                radio.name = `q-${qi}`;
+                                radio.id = optId;
+                                radio.value = opt.key;
+
+                                const text = document.createElement('div');
+                                const letter = (opt.key || '').toString().toLowerCase();
+                                text.innerHTML = `<strong>(${letter})</strong> ${{
+                                    // escape text via textContent to avoid injection
+                                }}`;
+
+                                // safer: set text via nodes to preserve escaping
+                                const txt = document.createElement('div');
+                                const strong = document.createElement('strong');
+                                strong.textContent = `(${letter}) `;
+                                const span = document.createElement('span');
+                                span.textContent = opt.text || '';
+                                txt.appendChild(strong);
+                                txt.appendChild(span);
+
+                                row.appendChild(radio);
+                                row.appendChild(txt);
+                                optWrap.appendChild(row);
+                            }
+                        });
+
+                        qWrap.appendChild(optWrap);
+                        root.appendChild(qWrap);
+                    }
+                });
+
+                // store working set for grading
+                root.dataset.state = JSON.stringify(questions);
+            }
+        }
+
+        function grade() {
+            {
+                const root = document.getElementById('quiz-root');
+                const questions = JSON.parse(root.dataset.state || '[]');
+                let correct = 0;
+
+                const explain = document.getElementById('explain');
+                explain.innerHTML = '';
+
+                questions.forEach((q, qi) => {
+                    {
+                        const chosen = document.querySelector(`input[name="q-${qi}"]:checked`);
+                        const user = chosen ? (chosen.value || '').toLowerCase() : null;
+                        const expected = (q.answer || '').toLowerCase();
+
+                        const msg = document.createElement('div');
+                        msg.className = 'msg ' + (user === expected ? 'correct' : 'incorrect');
+                        if (user === expected) {
+                            {
+                                correct += 1;
+                                msg.textContent = `Q${qi + 1} ✓ Correct`;
+                            }
+                        } else {
+                            {
+                                const picked = user ? ` (you picked ${user})` : ' (no answer)';
+                                msg.textContent = `Q${qi + 1} ✗ Incorrect${picked} — correct answer is ${expected}`;
+                            }
+                        }
+                        explain.appendChild(msg);
+                    }
+                });
+
+                const result = document.getElementById('result');
+                result.textContent = `Score: ${correct} / ${questions.length}`;
+            }
+        }
+
+        document.getElementById('submit-btn').addEventListener('click', grade);
+        document.getElementById('reset-btn').addEventListener('click', build);
+
+        // Initialize
+        build();
+    </script>
+</body>
+
+</html>

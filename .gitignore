@@ -1,0 +1,14 @@
+# Secrets
+.env
+
+# Virtual environments
+.venv*/
+venv/
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Mock e-mails written by 3_cheese_newsletter.ipynb
+newsletter_output/

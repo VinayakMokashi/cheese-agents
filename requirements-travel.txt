@@ -1,0 +1,7 @@
+# Tested versions (Python 3.12) for 2_travel_planner.ipynb.
+# openai-agents 0.3.2 is pinned by the original notebook; it needs openai 1.x.
+openai-agents==0.3.2
+openai==1.109.1
+ddgs==9.16.1
+python-dotenv==1.2.4
+ipykernel

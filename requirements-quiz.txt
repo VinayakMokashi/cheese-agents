@@ -1,0 +1,9 @@
+# Tested versions (Python 3.12) for 1_cheese_quiz_guild.ipynb
+openai-agents==0.27.0
+openai==3.66.0
+fastmcp==4.2.8
+gdown==6.5.2
+jsonschema==4.26.0
+ddgs==9.16.1
+python-dotenv==1.2.4
+ipykernel

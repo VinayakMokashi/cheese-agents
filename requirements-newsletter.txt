@@ -1,0 +1,8 @@
+# Tested versions (Python 3.12) for 3_cheese_newsletter.ipynb (same framework pins as the original)
+agent-framework-core==1.18.0
+agent-framework-openai==1.14.3
+opentelemetry-api==1.42.1
+openai==3.66.0
+ddgs==9.16.1
+python-dotenv==1.2.4
+ipykernel

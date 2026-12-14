@@ -1,0 +1,60 @@
+{
+    "type": "object",
+    "properties": {
+        "questions": {
+            "type": "array",
+            "description": "Array of multiple choice questions",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "Unique identifier for the question"
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "The question text"
+                    },
+                    "options": {
+                        "type": "array",
+                        "description": "Array of answer options",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "letter",
+                                "text"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                                "letter": {
+                                    "type": "string",
+                                    "pattern": "^[a-d]$",
+                                    "description": "Option identifier (a, b, c, or d)"
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "description": "The option text"
+                                }
+                            }
+                        }
+                    },
+                    "answer": {
+                        "type": "string",
+                        "description": "The answer key"
+                    }
+                },
+                "additionalProperties": false,
+                "required": [
+                    "id",
+                    "text",
+                    "options",
+                    "answer"
+                ]
+            }
+        }
+    },
+    "additionalProperties": false,
+    "required": [
+        "questions"
+    ]
+}
